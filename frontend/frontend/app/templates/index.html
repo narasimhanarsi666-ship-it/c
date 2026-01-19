@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>E-commerce Frontend</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+  <header>
+    <h1 id="pageTitle">E-commerce Frontend</h1>
+  </header>
+
+  <section>
+    {% set flash = request.cookies.get('flash') %}
+    {% set flash_error = request.cookies.get('flash_error') %}
+    {% if flash %}
+      <div class="flash success" id="flashSuccess">{{ flash }}</div>
+    {% endif %}
+    {% if flash_error %}
+      <div class="flash error" id="flashError">{{ flash_error }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="flash error" id="backendError">{{ error }}</div>
+    {% endif %}
+  </section>
+
+  <section class="form-section">
+    <h2>Add to Cart</h2>
+    <form id="addForm" method="post" action="/add">
+      <label>SKU
+        <input id="sku" name="sku" required />
+      </label>
+      <label>Name
+        <input id="name" name="name" required />
+      </label>
+      <label>Price
+        <input id="price" name="price" type="number" step="0.01" required />
+      </label>
+      <label>Quantity
+        <input id="quantity" name="quantity" type="number" min="1" value="1" required />
+      </label>
+      <button type="submit" id="addBtn">Add</button>
+    </form>
+  </section>
+
+  <section class="form-section">
+    <h2>Coupon</h2>
+    <form id="couponForm" method="post" action="/coupon">
+      <input id="coupon" name="coupon" placeholder="SAVE10 / SAVE20 / FREESHIP" />
+      <button type="submit" id="applyCouponBtn">Apply</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Cart</h2>
+    <table id="cartTable">
+      <thead>
+        <tr>
+          <th>SKU</th><th>Name</th><th>Price</th><th>Qty</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for id, item in cart.items.items() %}
+        <tr data-id="{{ id }}">
+          <td>{{ item.sku }}</td>
+          <td>{{ item.name }}</td>
+          <td>{{ '%.2f'|format(item.price) }}</td>
+          <td>{{ item.quantity }}</td>
+        </tr>
+        {% endfor %}
+        {% if not cart.items %}
+        <tr><td colspan="4" class="muted">No items yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Summary</h2>
+    <div class="summary">
+      <p>Subtotal: <span id="subtotal">${{ '%.2f'|format(summary.pricing.subtotal) }}</span></p>
+      <p>Discount: <span id="discount">-${{ '%.2f'|format(summary.pricing.discount) }}</span></p>
+      <p>Tax: <span id="tax">${{ '%.2f'|format(summary.pricing.tax) }}</span></p>
+      <p>Shipping: <span id="shipping">${{ '%.2f'|format(summary.pricing.shipping) }}</span></p>
+      <p class="total">Total: <strong id="totalAmount">${{ '%.2f'|format(summary.pricing.total) }}</strong></p>
+    </div>
+  </section>
+
+  <footer>
+    <small>Backend coupon codes: SAVE10, SAVE20, FREESHIP</small>
+  </footer>
+</body>
+</html>

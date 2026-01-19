@@ -1,0 +1,5 @@
+
+pytest==8.3.4
+selenium==4.25.0
+webdriver-manager==4.0.2
+requests==2.32.3
